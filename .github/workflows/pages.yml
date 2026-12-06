@@ -1,0 +1,55 @@
+name: Pages
+
+# Publishes the demo: the standard edition at the site root and the lite demo under lite/.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push supersedes a build still running; a deployment already started finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm -C apps/lite install --frozen-lockfile
+      # Without the flag lite builds the connect screen instead of its mock-backed demo.
+      - run: VITE_LITE_DEMO=1 pnpm -C apps/lite build
+      - name: Assemble the site
+        run: |
+          mkdir -p site/lite
+          cp -r dist/. site/
+          cp -r apps/lite/dist/. site/lite/
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: [build]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
