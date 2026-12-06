@@ -99,11 +99,12 @@ it('puts every page in exactly one hub and shows the hubs as the navigation sect
   expect(hubs.flatMap(hub => hub.pages).sort()).toEqual([...routePaths].sort());
   const view = shellView(settings, 'dns', capabilitiesBase, null, version, null, t);
   expect(view.groups.map(group => [group.label, group.items.map(item => item.path)])).toEqual([
-    ['Activity', ['activity', 'overview']],
+    ['Activity', ['activity', 'overview', 'datapath']],
     ['Monitor', ['connections', 'flows', 'dns', 'logs', 'events']],
     ['Routing', ['policies', 'nodes', 'rules']],
     ['Settings', ['config', 'settings']]
   ]);
+  expect(view.groups[0].items.find(item => item.path === 'datapath')).toMatchObject({unavailable: true});
 });
 it('keeps apply for held rules separate from reloading the backend', () => {
   const t: Translator = (key, params) => translate('en', key, params, undefined, undefined, version.engine.name);

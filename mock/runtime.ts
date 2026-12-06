@@ -6,7 +6,16 @@ import {now as loaded} from './fixtures/clock';
 
 type RuntimeApi = Pick<
   Api,
-  'discovery' | 'version' | 'capabilities' | 'runtime' | 'runtimeOutbounds' | 'trafficHistory' | 'memoryHistory' | 'datapath' | 'runtimeMemory'
+  | 'discovery'
+  | 'version'
+  | 'capabilities'
+  | 'runtime'
+  | 'runtimeOutbounds'
+  | 'trafficHistory'
+  | 'memoryHistory'
+  | 'datapath'
+  | 'honkDatapathDiagnostics'
+  | 'runtimeMemory'
 >;
 function memoryValues(at: number) {
   const drift = 1 + 0.04 * Math.sin(at / 60000) + 0.03 * Math.sin(at / 3600000) + 0.01 * Math.sin(at / 21600000);
@@ -178,6 +187,30 @@ export function createRuntime(capabilities: Capabilities, big: boolean, flowReco
       if (detail !== 'full' && snapshot.ebpf) {
         delete snapshot.ebpf.attachments;
         delete snapshot.ebpf.maps;
+      }
+      return snapshot;
+    },
+    honkDatapathDiagnostics: async (detail, signal) => {
+      signal?.throwIfAborted();
+      const xHonk = capabilities.extensions?.['x-honk'] as {datapath_diagnostics?: {available?: boolean}} | undefined;
+      if (!xHonk?.datapath_diagnostics?.available) {
+        throw new ApiError(404, 'capability_not_supported', 'Honk datapath diagnostics unavailable');
+      }
+      const mode = detail === 'deep' ? 'deep' : 'summary';
+      const snapshot = structuredClone(fixtures.honkDatapathDiagnostics);
+      snapshot.observed_at = new Date().toISOString();
+      snapshot.detail = mode;
+      if (faults) {
+        snapshot.state = 'degraded';
+        snapshot.admission_pressure = true;
+        snapshot.maps[0].entries = 470_000;
+        snapshot.maps[0].pressure = 'degraded';
+        snapshot.counters.values!.udp_conn_overflow = '12';
+        snapshot.errors = [structuredClone(fixtures.datapathFault)];
+      }
+      if (mode !== 'deep') {
+        snapshot.maps = snapshot.maps.filter(map => map.occupancy_mode === 'percpu_gauge');
+        snapshot.programs = null;
       }
       return snapshot;
     },

@@ -1,7 +1,7 @@
 import createClient, {type Middleware} from 'openapi-fetch';
 import type {components, paths as StandardPaths} from './types';
-import type {ConfigPaths} from './engines/types';
-type paths = StandardPaths & ConfigPaths;
+import type {ConfigPaths, HonkDatapathPaths} from './engines/types';
+type paths = StandardPaths & ConfigPaths & HonkDatapathPaths;
 import type {Api} from './api';
 import {
   operationDone,
@@ -319,6 +319,7 @@ export function createApi(base: string, token?: string, clock: ServerClock = cre
     trafficHistory: async (query, signal) => read(await client.GET('/api/v1/runtime/traffic/history', {params: {query}, signal})),
     memoryHistory: async (query, signal) => read(await client.GET('/api/v1/runtime/memory/history', {params: {query}, signal})),
     datapath: async (detail, signal) => read(await client.GET('/api/v1/datapath', {params: {query: {detail}}, signal})),
+    honkDatapathDiagnostics: async (detail, signal) => read(await client.GET('/api/v1/x-honk/datapath/diagnostics', {params: {query: {detail}}, signal})),
     runtimeMemory: async signal => read(await client.GET('/api/v1/runtime/memory', {signal})),
     nodes: async (query, signal) => read(await client.GET('/api/v1/nodes', {params: {query}, signal})),
     groups: async signal => read(await client.GET('/api/v1/groups', {signal})),

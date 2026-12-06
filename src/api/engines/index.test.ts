@@ -5,7 +5,7 @@ import {normalizeCapabilities} from '../capabilities';
 import {capabilities, version} from '../../../mock/fixtures';
 import type {Capabilities, ConfigSource, ReportedCapabilities} from '../model';
 import {scanConfig} from '../../dae/text';
-import {configManagement, configOf, engineOf, type EngineSubject} from '.';
+import {configManagement, configOf, engineOf, supportsHonkDatapathDiagnostics, type EngineSubject} from '.';
 
 type Resources = Capabilities['resources'];
 const patched = (patch: {[K in keyof Resources]?: Partial<Resources[K]>}): Capabilities => ({
@@ -289,4 +289,15 @@ it('limits known honk share-link schemes without guessing for other engines', ()
   );
   expect(honk.nodeLinkSchemes).not.toContain('garbage');
   expect(other.nodeLinkSchemes).toBeNull();
+});
+
+it('gates honk datapath diagnostics on engine name and x-honk capability', () => {
+  const withDiag: Capabilities = {
+    ...capabilities,
+    extensions: {'x-honk': {datapath_diagnostics: {available: true, details: ['summary', 'deep']}}}
+  };
+  expect(supportsHonkDatapathDiagnostics(withDiag, version)).toBe(true);
+  expect(supportsHonkDatapathDiagnostics(withDiag, {engine: {name: 'dae', version: '1'}})).toBe(false);
+  expect(supportsHonkDatapathDiagnostics(withDiag, undefined)).toBe(false);
+  expect(supportsHonkDatapathDiagnostics({...capabilities, extensions: {}}, version)).toBe(false);
 });

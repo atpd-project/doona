@@ -164,3 +164,74 @@ export type EventOptions = {
   /** The backend no longer held the resume cursor; what it sent meanwhile is lost and the stream restarts at the head. */
   onCursorExpired?: () => void;
 };
+
+export type HonkDatapathDetail = 'summary' | 'deep';
+
+export type HonkBpfCounterKey =
+  | 'udp_conn_overflow'
+  | 'tcp_conn_overflow'
+  | 'redirect_track_insert_failure'
+  | 'routing_handoff_insert_failure'
+  | 'socket_identity_capture_failure'
+  | 'tcp_child_proof_storage_failure'
+  | 'tcp_publisher_claim_failure'
+  | 'new_flow_rate_limited'
+  | 'udp_reverse_learning_suspended';
+
+export type HonkDatapathMapPressure = 'normal' | 'warning' | 'degraded' | 'unavailable';
+export type HonkDatapathOccupancyMode = 'percpu_gauge' | 'info_only' | 'unavailable';
+
+export type HonkDatapathMap = {
+  name: string;
+  id: number | null;
+  map_type: string;
+  entries: number | null;
+  max_entries: number;
+  occupancy_mode: HonkDatapathOccupancyMode;
+  pressure: HonkDatapathMapPressure;
+  error: string | null;
+};
+
+export type HonkDatapathProgram = {
+  id: number;
+  name: string;
+  program_type: string | null;
+  map_count: number | null;
+  map_ids: number[];
+};
+
+export type HonkDatapathDegradation = {
+  component: string;
+  code: string;
+  message: string;
+  reason: string;
+  since: string;
+};
+
+export type HonkDatapathDiagnostics = {
+  observed_at: string;
+  instance_id: string;
+  detail: HonkDatapathDetail;
+  kind: 'ebpf' | 'mock' | 'unknown';
+  state: 'active' | 'degraded' | 'detached' | 'disabled' | 'unknown';
+  routing_generation_id: string | null;
+  admission_enabled: boolean | null;
+  admission_pressure: boolean | null;
+  retire_active: boolean | null;
+  flags: {
+    vpn_gate: boolean;
+    vpn_ready: boolean;
+    vpn_interface: string | null;
+    raw_flags: number | null;
+  };
+  degradations: HonkDatapathDegradation[];
+  counters: {
+    available: boolean;
+    observed_at: string;
+    values: Record<HonkBpfCounterKey, string> | null;
+    error: string | null;
+  };
+  maps: HonkDatapathMap[];
+  programs: HonkDatapathProgram[] | null;
+  errors: Array<{code: string; message: string}>;
+};

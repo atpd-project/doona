@@ -346,6 +346,7 @@ export async function mockBackend(page: Page, options: {faults?: boolean; includ
     connections: request => api.connections(query(request)),
     runtime: () => api.runtime(),
     datapath: request => api.datapath(new URL(request.url()).searchParams.get('detail') === 'full' ? 'full' : 'summary'),
+    'x-honk/datapath/diagnostics': request => api.honkDatapathDiagnostics(new URL(request.url()).searchParams.get('detail') === 'deep' ? 'deep' : 'summary'),
     geodata: () => api.geodata(),
     'dns/cache': request => api.dnsCache(query(request)),
     'dns/log': request => api.dnsLog(query(request)),

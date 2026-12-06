@@ -5,7 +5,8 @@ const extensions = {
   'x-honk': {
     config_export: {available: true},
     config_import: {available: true, replace_required: true},
-    config_revisions: {available: true, can_activate: true, max_revisions: 50}
+    config_revisions: {available: true, can_activate: true, max_revisions: 50},
+    datapath_diagnostics: {available: true, details: ['summary', 'deep']}
   }
 };
 export const capabilities: Capabilities = {

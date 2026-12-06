@@ -16,6 +16,7 @@ export type ResourceName =
   | 'flows'
   | 'flow'
   | 'datapath'
+  | 'honkDatapathDiagnostics'
   | 'runtimeMemory'
   | 'dnsCache'
   | 'dnsLog'
@@ -67,6 +68,7 @@ export const invalidations: Record<EventKind, {now: ResourceName[] | 'all'}> = {
       'rules',
       'dnsRules',
       'datapath',
+      'honkDatapathDiagnostics',
       'flows',
       'flow'
     ]

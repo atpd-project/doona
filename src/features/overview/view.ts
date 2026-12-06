@@ -10,7 +10,7 @@ import {resourceLabels} from '../shared/limitHint';
 import {docsHref} from '../shared/docs';
 import type {LimitGroup} from '../shared/limits';
 import {engineStatus} from '../shared/engineStatus';
-import {engineOf} from '../../api/engines';
+import {engineOf, supportsHonkDatapathDiagnostics} from '../../api/engines';
 import {href} from '../../shell/route';
 // Where each feature is used, so the list of features that are on opens them.
 const resourcePages: Record<keyof typeof resourceLabels, string> = {
@@ -255,6 +255,7 @@ export function overviewView(
     },
     datapath: {
       state: section(!!datapath, loading.capabilities || loading.datapath),
+      showDiagnosticsLink: supportsHonkDatapathDiagnostics(capabilities, version),
       fields: datapath ? datapathFields(datapath, t('ov.unknown'), t, locale, state === 'degraded', unchecked) : [],
       showAttachments: !!datapath?.ebpf,
       attachments: (datapath?.ebpf?.attachments ?? []).map((a, i) => ({

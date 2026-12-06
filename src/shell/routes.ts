@@ -4,6 +4,7 @@ import type {Key} from '../i18n';
 export const routePaths = [
   'activity',
   'overview',
+  'datapath',
   'connections',
   'flows',
   'dns',
@@ -26,7 +27,7 @@ export function hasRoute(hash: string): boolean {
 // Every page belongs to one hub. The side navigation shows the hubs as its sections; a phone shows them in the bottom
 // bar, with the open hub's pages above the content. The first page is where a hub opens until another is visited.
 export const hubs = [
-  {id: 'activity', titleKey: 'nav.activity', pages: ['activity', 'overview']},
+  {id: 'activity', titleKey: 'nav.activity', pages: ['activity', 'overview', 'datapath']},
   {id: 'traffic', titleKey: 'hub.traffic', pages: ['connections', 'flows', 'dns', 'logs', 'events']},
   {id: 'routing', titleKey: 'hub.routing', pages: ['policies', 'nodes', 'rules']},
   {id: 'settings', titleKey: 'nav.settings', pages: ['config', 'settings']}

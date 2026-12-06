@@ -141,7 +141,12 @@ export function Overview({query}: PageProps) {
         </Card>
       </div>
       <div className="rp-g21 rp-overview-lower">
-        <Card title={t('ov.datapath')} titleId={cardHeadings.datapath} help={{title: t('ov.datapath'), text: t('ov.datapathHelp')}}>
+        <Card
+          title={t('ov.datapath')}
+          titleId={cardHeadings.datapath}
+          help={{title: t('ov.datapath'), text: t('ov.datapathHelp')}}
+          aside={vm.datapath.showDiagnosticsLink ? <TextLink link={{href: href('datapath'), text: t('ov.datapathDeep')}} /> : undefined}
+        >
           <ErrorMessage error={vm.errors.datapath} onRetry={vm.retry.datapath} />
           {vm.datapath.state === 'ready' ? (
             <>

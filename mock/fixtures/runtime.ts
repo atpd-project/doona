@@ -1,4 +1,4 @@
-import type {Datapath, Runtime, RuntimeMemory, RuntimeOutbounds, TrafficHistory, Version} from '../../src/api/model';
+import type {Datapath, HonkDatapathDiagnostics, Runtime, RuntimeMemory, RuntimeOutbounds, TrafficHistory, Version} from '../../src/api/model';
 import {ago, observedAt, instanceId, generationId} from './clock';
 import {connections} from './network';
 const live = [...connections.tcp, ...connections.udp].filter(connection => connection.state === 'active');
@@ -156,3 +156,83 @@ export const runtimeMemory: RuntimeMemory = {
 // The faults scenario's cgroup limit: 78 MiB keeps the usage, 64 MiB drifting by up to 8% either way, between 75% and
 // 90%, a high but not critical share.
 export const faultMemoryLimit = String(78 * 1048576);
+
+export const honkDatapathDiagnostics: HonkDatapathDiagnostics = {
+  observed_at: observedAt,
+  instance_id: instanceId,
+  detail: 'deep',
+  kind: 'ebpf',
+  state: 'active',
+  routing_generation_id: `${instanceId}:datapath:40`,
+  admission_enabled: true,
+  admission_pressure: false,
+  retire_active: false,
+  flags: {vpn_gate: false, vpn_ready: false, vpn_interface: null, raw_flags: 0},
+  degradations: [],
+  counters: {
+    available: true,
+    observed_at: observedAt,
+    values: {
+      udp_conn_overflow: '0',
+      tcp_conn_overflow: '0',
+      redirect_track_insert_failure: '0',
+      routing_handoff_insert_failure: '0',
+      socket_identity_capture_failure: '0',
+      tcp_child_proof_storage_failure: '0',
+      tcp_publisher_claim_failure: '0',
+      new_flow_rate_limited: '0',
+      udp_reverse_learning_suspended: '0'
+    },
+    error: null
+  },
+  maps: [
+    {
+      name: 'CONN_STATE_MAP',
+      id: 101,
+      map_type: 'hash',
+      entries: live.length,
+      max_entries: 524288,
+      occupancy_mode: 'percpu_gauge',
+      pressure: 'normal',
+      error: null
+    },
+    {
+      name: 'REDIRECT_TRACK',
+      id: 102,
+      map_type: 'hash',
+      entries: 24,
+      max_entries: 65536,
+      occupancy_mode: 'percpu_gauge',
+      pressure: 'normal',
+      error: null
+    },
+    {
+      name: 'ROUTING_HANDOFF_MAP',
+      id: 103,
+      map_type: 'hash',
+      entries: 6,
+      max_entries: 65536,
+      occupancy_mode: 'percpu_gauge',
+      pressure: 'normal',
+      error: null
+    },
+    {
+      name: 'BPF_STATS_MAP',
+      id: 104,
+      map_type: 'array',
+      entries: null,
+      max_entries: 9,
+      occupancy_mode: 'info_only',
+      pressure: 'normal',
+      error: null
+    }
+  ],
+  programs: [
+    {id: 201, name: 'lan_ingress', program_type: 'sched_cls', map_count: 8, map_ids: [101, 102, 103, 104]},
+    {id: 202, name: 'wan_ingress', program_type: 'sched_cls', map_count: 6, map_ids: [101, 104]},
+    {id: 203, name: 'wan_egress', program_type: 'sched_cls', map_count: 5, map_ids: [101, 104]},
+    {id: 204, name: 'dae0_ingress', program_type: 'sched_cls', map_count: 4, map_ids: [101, 102]},
+    {id: 205, name: 'tproxy_sk_lookup', program_type: 'sk_lookup', map_count: 2, map_ids: [103]}
+  ],
+  errors: []
+};

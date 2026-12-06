@@ -2,7 +2,7 @@ import {useCallback, useState} from 'react';
 import {poll} from './cadence';
 import {getApi} from '../api/index';
 import type {Api} from '../api/api';
-import type {Capabilities, Operation, Runtime, RuntimeSettings, RuntimeSettingsPatch} from '../api/model';
+import type {Capabilities, HonkDatapathDetail, Operation, Runtime, RuntimeSettings, RuntimeSettingsPatch} from '../api/model';
 import {useResource} from './resource';
 import {activationError, finished, readBackUnconfirmed, settle, useAction} from './action';
 export function useVersion(enabled = true) {
@@ -52,6 +52,10 @@ export function useCapabilities() {
 export function useDatapath(enabled = true) {
   const api = getApi();
   return useResource({key: ['datapath', {detail: 'full'}], fetch: signal => api.datapath('full', signal)}, {enabled});
+}
+export function useHonkDatapathDiagnostics(enabled: boolean, detail: HonkDatapathDetail) {
+  const api = getApi();
+  return useResource({key: ['honkDatapathDiagnostics', {detail}], fetch: signal => api.honkDatapathDiagnostics(detail, signal)}, {enabled});
 }
 // A write reply stands in for the cached settings until a newer poll, so stale values do not flash; replies are
 // kept per backend.

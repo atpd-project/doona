@@ -3,7 +3,16 @@ import type {ProbePolicy} from '../../dae/probes';
 import type {Key} from '../../i18n';
 import type {SettingsSection} from '../../dae/settings';
 import type {TextBlock} from '../../dae/text';
-import type {Capabilities, ConfigRevisionList, ConfigSource, EffectiveConfig, OperationAccepted, RuntimeSettings} from '../model';
+import type {
+  Capabilities,
+  ConfigRevisionList,
+  ConfigSource,
+  EffectiveConfig,
+  HonkDatapathDetail,
+  HonkDatapathDiagnostics,
+  OperationAccepted,
+  RuntimeSettings
+} from '../model';
 
 // What the engine can be asked about: a capabilities resource, or an action that can be off while its resource is on,
 // named after the contract field that flags it: `manage` (nodes and providers `can_manage`), `subscriptions`
@@ -88,6 +97,11 @@ export type ConfigPaths = {
   [path: ConfigRoute<'import'>]: {post: Reply<OperationAccepted, 202> & {requestBody: {content: {'application/json': {replace: boolean}}}}};
   [path: ConfigRoute<'revisions'>]: {get: Reply<ConfigRevisionList>};
   [path: ConfigRoute<'revisions/{revision}/activate'>]: {post: Reply<OperationAccepted, 202> & {parameters: {path: {revision: number}}}};
+};
+export type HonkDatapathPaths = {
+  '/api/v1/x-honk/datapath/diagnostics': {
+    get: Reply<HonkDatapathDiagnostics> & {parameters: {query?: {detail?: HonkDatapathDetail}}};
+  };
 };
 // The engine extension that exports, imports and keeps revisions of the configuration.
 export type EngineConfig = {

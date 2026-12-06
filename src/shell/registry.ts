@@ -9,6 +9,7 @@ import {policyCards} from '../features/policies/skeleton';
 import {trafficSkeleton} from '../features/connections/skeleton';
 import {configSkeleton} from '../features/config/skeleton';
 import {overviewSkeleton} from '../features/overview/skeleton';
+import {datapathSkeleton} from '../features/datapath/skeleton';
 import {connectionsTabs} from '../features/connections/nav';
 import {flowsTabs} from '../features/flows/nav';
 import {dnsTabs} from '../features/dns/nav';
@@ -20,6 +21,7 @@ import type {Capabilities} from '../api/model';
 import type {PageProps, RoutePath} from './routes';
 import {searchDialog} from './search/load';
 import Home from '../ui/icons/Home';
+import Cpu from '../ui/icons/Cpu';
 import Link from '../ui/icons/Link';
 import Share from '../ui/icons/Share';
 import Data from '../ui/icons/Data';
@@ -83,6 +85,13 @@ const definitions = {
     nav: {titleKey: 'nav.overview', hintKey: 'hint.overview', Icon: Home},
     ...lazyPage(withCatalogue('rest', () => import('../features/overview/Overview').then(m => ({default: m.Overview})))),
     requires: {resources: ['runtime']}
+  },
+  datapath: {
+    skeleton: datapathSkeleton,
+    nav: {titleKey: 'nav.datapath', hintKey: 'hint.datapath', Icon: Cpu},
+    ...lazyPage(withCatalogue('rest', () => import('../features/datapath/Datapath').then(m => ({default: m.Datapath})))),
+    warm: 'intent',
+    requires: {resources: ['datapath']}
   },
   connections: {
     skeleton: [{tabs: tabKeys(connectionsTabs())}, ...trafficSkeleton],
@@ -239,6 +248,10 @@ export function skipWarmUp() {
 }
 
 export function navAvailable(path: string, capabilities: Capabilities | undefined, config: EngineConfig | null): boolean {
+  if (path === 'datapath') {
+    const xHonk = capabilities?.extensions?.['x-honk'] as {datapath_diagnostics?: {available?: unknown}} | undefined;
+    return config !== null && xHonk?.datapath_diagnostics?.available === true;
+  }
   if (path === 'config') {
     const management = configManagement(config, capabilities);
     if (management.export || management.import || management.revisions) return true;

@@ -11,6 +11,8 @@ import type {
   MemoryHistoryQuery,
   Datapath,
   DatapathDetail,
+  HonkDatapathDetail,
+  HonkDatapathDiagnostics,
   RuntimeMemory,
   NodeList,
   NodeQuery,
@@ -74,6 +76,7 @@ export interface Api {
   trafficHistory(query?: TrafficHistoryQuery, signal?: AbortSignal): Promise<TrafficHistory>;
   memoryHistory(query?: MemoryHistoryQuery, signal?: AbortSignal): Promise<MemoryHistory>;
   datapath(detail?: DatapathDetail, signal?: AbortSignal): Promise<Datapath>;
+  honkDatapathDiagnostics(detail?: HonkDatapathDetail, signal?: AbortSignal): Promise<HonkDatapathDiagnostics>;
   runtimeMemory(signal?: AbortSignal): Promise<RuntimeMemory>;
   nodes(query?: NodeQuery, signal?: AbortSignal): Promise<NodeList>;
   groups(signal?: AbortSignal): Promise<GroupSummary[]>;

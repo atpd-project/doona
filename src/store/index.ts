@@ -7,6 +7,7 @@ export {
   useMemoryHistory,
   useRuntimeMemory,
   useDatapath,
+  useHonkDatapathDiagnostics,
   useRuntimeSettings,
   useRuntimeOperations,
   useCapabilities

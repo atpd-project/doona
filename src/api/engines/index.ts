@@ -1,4 +1,4 @@
-import type {Version} from '../model';
+import type {Capabilities, Version} from '../model';
 import {dae} from './dae';
 import {honk} from './honk';
 import type {Engine} from './types';
@@ -38,3 +38,11 @@ export function engineOf(version: Pick<Version, 'engine'> | undefined): Engine {
 
 export {configManagement, configOf} from './config';
 export {engineWords} from './wording';
+
+export function supportsHonkDatapathDiagnostics(capabilities: Capabilities | undefined, version: Pick<Version, 'engine'> | undefined): boolean {
+  if (engineOf(version).id !== 'honk') return false;
+  const honkExt = capabilities?.extensions?.['x-honk'];
+  if (!honkExt || typeof honkExt !== 'object') return false;
+  const diag = (honkExt as {datapath_diagnostics?: {available?: unknown}}).datapath_diagnostics;
+  return diag?.available === true;
+}
