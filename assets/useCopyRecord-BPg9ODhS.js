@@ -1,0 +1,1 @@
+import{r as e}from"./vendor-react-64fcanlc.js";import{e as o,ec as r,U as a}from"./index-BWTanYo8.js";function i(){const i=o();return e.useCallback(async e=>{const o=await r(e);a(o?"positive":"negative",i(o?"ui.recordCopied":"ui.recordCopyFailed"))},[i])}export{i as u};

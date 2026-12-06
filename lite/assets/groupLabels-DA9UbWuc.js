@@ -1,0 +1,1 @@
+import{c as e}from"./describe-5VS1YqBF.js";function t(t,n){return n[e(t)]}export{t};

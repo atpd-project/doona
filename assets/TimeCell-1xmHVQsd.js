@@ -1,0 +1,1 @@
+import{j as a}from"./vendor-react-64fcanlc.js";import{ay as s,ax as r,eA as t,T as e,ez as o,ac as n}from"./index-BWTanYo8.js";function i({at:i}){const c=s[r()],x=t();return a.jsx(e,{text:i?n(i,c):void 0,children:o(i,c,x)})}export{i as T};
